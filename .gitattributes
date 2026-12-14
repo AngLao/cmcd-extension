@@ -1,0 +1,6 @@
+# rustfmt 配的是 newline_style = "Unix"。本机 core.autocrlf=true 时，
+# 不钉死这条，clone 出来的 .rs 会变成 CRLF，cargo fmt --check 直接报
+# "Incorrect newline style"（已实测）。
+*.rs   text eol=lf
+*.toml text eol=lf
+*.md   text eol=lf

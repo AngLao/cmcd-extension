@@ -1,0 +1,4 @@
+# 交付物是单个 exe：把 C 运行库静态链进去，目标机器不需要预装 VC++ 运行库。
+# （动态链接时导入表里会有 VCRUNTIME140.dll，干净的 Windows 上会直接起不来。）
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

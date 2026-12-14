@@ -1,0 +1,10 @@
+/target/
+/tools/
+/docs/
+**/*.rs.bk
+*.pdb
+*.exe
+*.log
+
+AGENTS.md
+README.md

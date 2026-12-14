@@ -1,0 +1,17 @@
+root = true
+
+# 统一到 UTF-8 / LF：rustfmt 已用 newline_style = "Unix"，
+# 编辑器若默认 CRLF 会让 cargo fmt --check 在别人的机器上莫名失败。
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{toml,json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false

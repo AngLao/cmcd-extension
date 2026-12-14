@@ -1,0 +1,19 @@
+[package]
+name = "cmcd-fs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "cmcd-extension的 WinFsp 用户态文件系统后端"
+
+[target.'cfg(windows)'.dependencies]
+winfsp = { version = "0.13", features = ["full", "windows-61"] }
+cmcd-core = { path = "../cmcd-core" }
+tracing = { workspace = true }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_LibraryLoader", "Win32_System_Registry"] }
+tokio = { workspace = true }
+
+[lints]
+workspace = true
+
+[build-dependencies]
+winfsp = "0.13"

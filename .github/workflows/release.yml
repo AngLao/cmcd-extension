@@ -1,0 +1,142 @@
+name: release
+
+# 打 tag（v1.0.0）或手动触发即发布：便携 exe + 校验文件 + 说明 + NOTICE。
+# 资产命名是管理台自更新协议的一部分：改名必须同步 crates/cmcd-server/src/update.rs。
+# 本流程不依赖仓库外的本地脚本：打包与校验全部在这里完成。
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0); leave empty to use v<Cargo.toml version>'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  WINFSP_MSI: winfsp-2.2.26323.msi
+  WINFSP_SHA256: 36CE01F9EEDBBE6842B7FB4BEDC79D7D4F71983E8ACEB6877B46A07B331C7E19
+  WINFSP_URL: https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      EVENT_NAME: ${{ github.event_name }}
+      REF_NAME: ${{ github.ref_name }}
+      INPUT_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        shell: pwsh
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install WinFsp (build-time SDK)
+        shell: pwsh
+        run: |
+          $msi = Join-Path $env:RUNNER_TEMP $env:WINFSP_MSI
+          Invoke-WebRequest -Uri $env:WINFSP_URL -OutFile $msi
+          $hash = (Get-FileHash $msi -Algorithm SHA256).Hash
+          if ($hash -ne $env:WINFSP_SHA256) { throw "WinFsp MSI hash mismatch: $hash" }
+          Start-Process msiexec.exe -ArgumentList "/i", "`"$msi`"", "/qn", "/norestart" -Wait
+          if (-not (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\WinFsp')) { throw 'WinFsp registry key not found after install' }
+
+      - name: Version must match the tag
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $tag = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_TAG.Trim() } else { $env:REF_NAME.Trim() }
+          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = "v$version" }
+          if (-not $tag.StartsWith('v')) { throw "Release tag 必须以 v 开头：$tag" }
+          if ($version -ne $tag.TrimStart('v')) { throw "Cargo.toml 版本 $version 与 tag $tag 不一致" }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Quality gates
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets --no-deps -- -D warnings
+          cargo test --workspace
+
+      - name: Build and package
+        shell: pwsh
+        run: |
+          cargo build --release -p cmcd-cli
+          if ($LASTEXITCODE -ne 0) { throw 'cargo build --release 失败' }
+
+          $version = $env:VERSION
+          $asset = "cmcd-extension-$version-windows-x64.exe"
+          $out = 'dist'
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+
+          Copy-Item 'target\release\cmcd-extension.exe' (Join-Path $out $asset) -Force
+          Copy-Item 'NOTICE' (Join-Path $out 'NOTICE.txt') -Force
+
+          $readme = @"
+          cmcd-extension $version（Windows 10/11 x64）
+
+          1) 双击「cmcd-extension.exe」启动；托盘常驻，没有登录态时会打开 http://localhost:34852/ 扫码页。
+          2) 盘符挂载依赖 WinFsp，它不随包分发：启动时自动检测，未安装会询问，同意后下载官方安装包
+             （校验 SHA-256 后安装）；离线机器可把 winfsp-*.msi 放到 exe 旁优先使用。
+          3) 首次使用用「中国移动云盘」App 扫码登录；登录态存在 Windows 凭据管理器。
+          4) 管理台：http://localhost:34852/ 。「设置」改网关认证与监听/并发，「挂载与接入」改自动挂载与盘符。
+          5) 手机、平板、rclone 等用 WebDAV 接入：http://localhost:34852/ ，默认账号密码 cmcd / cmcd（Digest）。
+          6) 配置与日志在 %APPDATA%\cmcd-extension；写入暂存在 %LOCALAPPDATA%\cmcd-extension\staging。
+          7) 更新：管理台「关于」页检查更新；下载并校验通过后，重启程序自动替换生效。
+          8) 卸载：托盘「退出」，删除本文件夹与 %APPDATA%\cmcd-extension，
+             再到 Windows 凭据管理器删除 token:* 与 webdav-password:*。
+
+          许可证：GNU General Public License version 3（见随包 NOTICE.txt 指向的仓库 LICENSE）。
+          WinFsp 的版权归 Bill Zissimopoulos。
+          "@
+          ($readme -replace '(?m)^ {10}', '') + "`r`n" |
+            Set-Content -Path (Join-Path $out '使用说明.txt') -Encoding utf8BOM
+
+          $hash = (Get-FileHash (Join-Path $out $asset) -Algorithm SHA256).Hash.ToLower()
+          "$hash  $asset" | Set-Content -Path (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
+          Get-ChildItem $out | Select-Object Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cmcd-extension-${{ env.VERSION }}-windows-x64
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:VERSION
+          $tag = $env:RELEASE_TAG
+          $notes = "管理台「关于」页可检查更新；下载校验通过后重启程序生效。"
+          $assets = @(
+            "dist\cmcd-extension-$version-windows-x64.exe",
+            "dist\SHA256SUMS.txt",
+            "dist\使用说明.txt",
+            "dist\NOTICE.txt"
+          )
+
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'gh release upload 失败' }
+            gh release edit $tag --title "cmcd-extension $version" --notes $notes
+            if ($LASTEXITCODE -ne 0) { throw 'gh release edit 失败' }
+          } else {
+            gh release create $tag @assets --target $env:GITHUB_SHA --title "cmcd-extension $version" --notes $notes
+            if ($LASTEXITCODE -ne 0) { throw 'gh release create 失败' }
+          }

@@ -1,0 +1,58 @@
+name: ci
+
+# 质量门槛：与 AGENTS.md 一致——fmt / clippy -D warnings / build / test。
+# 构建需要 WinFsp SDK：winfsp-sys 的 build script 从注册表
+# `SOFTWARE\WOW6432Node\WinFsp` 的 InstallDir 取 inc/lib，所以 runner 上必须先装一次官方 MSI。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  WINFSP_MSI: winfsp-2.2.26323.msi
+  WINFSP_SHA256: 36CE01F9EEDBBE6842B7FB4BEDC79D7D4F71983E8ACEB6877B46A07B331C7E19
+  WINFSP_URL: https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi
+
+jobs:
+  gate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        shell: pwsh
+        run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install WinFsp (build-time SDK)
+        shell: pwsh
+        run: |
+          $msi = Join-Path $env:RUNNER_TEMP $env:WINFSP_MSI
+          Invoke-WebRequest -Uri $env:WINFSP_URL -OutFile $msi
+          $hash = (Get-FileHash $msi -Algorithm SHA256).Hash
+          if ($hash -ne $env:WINFSP_SHA256) { throw "WinFsp MSI hash mismatch: $hash" }
+          Start-Process msiexec.exe -ArgumentList "/i", "`"$msi`"", "/qn", "/norestart" -Wait
+          if (-not (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\WinFsp')) { throw 'WinFsp registry key not found after install' }
+
+      - name: cargo fmt
+        run: cargo fmt --all -- --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --no-deps -- -D warnings
+
+      - name: cargo build
+        run: cargo build --workspace
+
+      - name: cargo test
+        run: cargo test --workspace

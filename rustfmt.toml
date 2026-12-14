@@ -1,0 +1,5 @@
+# 只用 stable 支持的选项：nightly-only 选项会让 stable 上的 cargo fmt 直接报错。
+edition = "2024"
+max_width = 100
+newline_style = "Unix"
+use_field_init_shorthand = true

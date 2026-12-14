@@ -1,0 +1,43 @@
+[package]
+name = "cmcd-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "cmcd-extension命令行：真机探针与自动化入口"
+
+[[bin]]
+name = "cmcd-extension"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+# 最终 exe 必须把 WinFsp 的 DLL 标成延迟加载，否则进程启动时就会找它（0xC0000135）。
+winfsp = "0.13"
+
+[dependencies]
+cmcd-core = { path = "../cmcd-core" }
+cmcd-server = { path = "../cmcd-server" }
+tokio = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+qrcode = { version = "0.14", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_System_Environment",
+    "Win32_System_Registry",
+    "Win32_System_Services",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

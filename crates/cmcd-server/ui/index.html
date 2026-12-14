@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMCD</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 32 32">
+    <rect x="1" y="1" width="30" height="30" rx="9" fill="#2563eb"/>
+    <path d="M9.5 21h12a4 4 0 0 0 .7-7.94A6.2 6.2 0 0 0 10.9 11a5 5 0 0 0-1.4 10Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 12H2"/>
+    <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+    <path d="M6 16h.01"/>
+    <path d="M10 16h.01"/>
+  </symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m21 16-4 4-4-4"/>
+    <path d="M17 20V4"/>
+    <path d="m3 8 4-4 4 4"/>
+    <path d="M7 4v16"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6h18"/>
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+    <path d="M10 11v6"/>
+    <path d="M14 11v6"/>
+  </symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22v-5"/>
+    <path d="M9 8V2"/>
+    <path d="M15 8V2"/>
+    <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>
+  </symbol>
+  <symbol id="i-logs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <path d="M10 9H8"/>
+    <path d="M16 13H8"/>
+    <path d="M16 17H8"/>
+  </symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 16v-4"/>
+    <path d="M12 8h.01"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"/>
+    <path d="m21 21-4.3-4.3"/>
+  </symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <path d="m17 8-5-5-5 5"/>
+    <path d="M12 3v12"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14"/>
+    <path d="M12 5v14"/>
+  </symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m21 16-4 4-4-4"/>
+    <path d="M17 20V4"/>
+    <path d="m3 8 4-4 4 4"/>
+    <path d="M7 4v16"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12h.01"/>
+    <path d="M3 18h.01"/>
+    <path d="M3 6h.01"/>
+    <path d="M8 12h13"/>
+    <path d="M8 18h13"/>
+    <path d="M8 6h13"/>
+  </symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="7" height="7" x="3" y="3" rx="1"/>
+    <rect width="7" height="7" x="14" y="3" rx="1"/>
+    <rect width="7" height="7" x="14" y="14" rx="1"/>
+    <rect width="7" height="7" x="3" y="14" rx="1"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+    <path d="M21 3v5h-5"/>
+    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+    <path d="M8 16H3v5"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m9 18 6-6-6-6"/>
+  </symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <path d="m16 17 5-5-5-5"/>
+    <path d="M21 12H9"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <path d="m7 10 5 5 5-5"/>
+    <path d="M12 15V3"/>
+  </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+    <circle cx="19" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+    <circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+  </symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+  </symbol>
+  <symbol id="i-file-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <path d="M8 13h8"/>
+    <path d="M8 17h5"/>
+  </symbol>
+  <symbol id="i-file-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <rect x="8.5" y="12.5" width="7" height="5" rx="1"/>
+  </symbol>
+  <symbol id="i-file-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <circle cx="11" cy="13" r="1"/>
+    <path d="m9 20 2.5-3 2 2 2.5-3 3 4"/>
+  </symbol>
+  <symbol id="i-file-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <path d="m11 13.5 4 2.5-4 2.5Z"/>
+  </symbol>
+  <symbol id="i-file-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <circle cx="10.5" cy="17" r="1.5"/>
+    <path d="M12 17v-5l4-1v4"/>
+  </symbol>
+  <symbol id="i-file-zip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <path d="M10.5 8h2M10.5 11h2M10.5 14h2"/>
+    <rect x="10" y="16.5" width="4" height="4" rx="1"/>
+  </symbol>
+  <symbol id="i-file-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <path d="m10 13-2 2 2 2"/>
+    <path d="m14 13 2 2-2 2"/>
+  </symbol>
+  <symbol id="i-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-logo" aria-hidden="true"><use href="#i-logo"></use></svg>
+      <span class="brand-name">CMCD</span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="主导航">
+      <div class="nav-label">工作空间</div>
+      <button class="nav-item active" type="button" data-view="drive">
+        <svg class="ico" aria-hidden="true"><use href="#i-disk"></use></svg><span>我的云盘</span>
+      </button>
+      <button class="nav-item" type="button" data-view="transfer">
+        <svg class="ico" aria-hidden="true"><use href="#i-transfer"></use></svg><span>传输列表</span>
+        <span class="nav-badge" id="transferBadge" hidden>0</span>
+      </button>
+      <button class="nav-item" type="button" data-view="trash">
+        <svg class="ico" aria-hidden="true"><use href="#i-trash"></use></svg><span>回收站</span>
+        <span class="nav-dot" id="trashDot" hidden></span>
+      </button>
+
+      <div class="nav-label nav-label-spaced">服务管理</div>
+      <button class="nav-item" type="button" data-view="dav">
+        <svg class="ico" aria-hidden="true"><use href="#i-plug"></use></svg><span>挂载与接入</span>
+      </button>
+      <button class="nav-item" type="button" data-view="clients">
+        <svg class="ico" aria-hidden="true"><use href="#i-users"></use></svg><span>访问客户端</span>
+      </button>
+      <button class="nav-item" type="button" data-view="logs">
+        <svg class="ico" aria-hidden="true"><use href="#i-logs"></use></svg><span>运行日志</span>
+      </button>
+      <button class="nav-item" type="button" data-view="settings">
+        <svg class="ico" aria-hidden="true"><use href="#i-gear"></use></svg><span>设置</span>
+      </button>
+      <button class="nav-item" type="button" data-view="about">
+        <svg class="ico" aria-hidden="true"><use href="#i-info"></use></svg><span>关于</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="account">
+        <div class="account-text">
+          <div class="account-name" id="sideAccount">未连接</div>
+          <div class="account-sub" id="sideMount">未挂载</div>
+        </div>
+        <button class="account-logout" type="button" id="btnLogout" title="退出登录" aria-label="退出登录">
+          <svg class="ico" aria-hidden="true"><use href="#i-logout"></use></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="quota-row">
+          <span>已用 <b id="quotaUsed">–</b></span>
+          <span class="quota-total" id="quotaTotal">共 –</span>
+        </div>
+        <div class="quota-track" aria-hidden="true"><div class="quota-fill" id="quotaFill"></div></div>
+        <div class="stat-line" id="stats">请求 0 · 错误 0</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <section class="view drive-view" id="view-drive">
+      <header class="drive-top">
+        <div class="drive-title">
+          <h1>我的云盘</h1>
+        </div>
+        <div class="drive-top-actions">
+          <label class="search-box">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="searchInput" type="search" placeholder="在当前目录搜索" autocomplete="off" spellcheck="false" aria-label="在当前目录搜索">
+          </label>
+          <button class="btn" type="button" id="btnMkdir">
+            <svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg>新建文件夹
+          </button>
+          <button class="btn primary" type="button" id="btnUpload">
+            <svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg>上传文件
+          </button>
+        </div>
+      </header>
+
+      <div class="drive-bar">
+        <div class="drive-path">
+          <button class="icon-btn" type="button" id="btnUp" title="上一级" aria-label="上一级" disabled>
+            <svg class="ico rotate-180" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+          <nav class="crumb" id="crumb" aria-label="当前路径"></nav>
+        </div>
+        <div class="drive-tools">
+          <button class="btn" type="button" id="btnSort" title="切换排序方式">
+            <svg class="ico" aria-hidden="true"><use href="#i-sort"></use></svg><span id="sortLabel">名称</span>
+          </button>
+          <div class="segmented" role="group" aria-label="视图切换">
+            <button class="icon-btn on" type="button" id="btnViewList" title="列表视图" aria-label="列表视图" aria-pressed="true">
+              <svg class="ico" aria-hidden="true"><use href="#i-list"></use></svg>
+            </button>
+            <button class="icon-btn" type="button" id="btnViewGrid" title="网格视图" aria-label="网格视图" aria-pressed="false">
+              <svg class="ico" aria-hidden="true"><use href="#i-grid"></use></svg>
+            </button>
+          </div>
+          <button class="icon-btn" type="button" id="btnReload" title="刷新当前目录" aria-label="刷新当前目录">
+            <svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="drive-shell">
+        <div class="drive-head" id="fileHead">
+          <span class="cell-check">
+            <button class="check" type="button" id="checkAll" role="checkbox" aria-checked="false" aria-label="全选当前列表"></button>
+          </span>
+          <button class="th-sort item-name-head" type="button" data-sort="name">
+            文件名<svg class="sort-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+          <button class="th-sort item-size-head" type="button" data-sort="size">
+            大小<svg class="sort-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+          <button class="th-sort item-time-head" type="button" data-sort="mtime">
+            修改时间<svg class="sort-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </button>
+          <span class="item-actions-head" aria-hidden="true"></span>
+        </div>
+        <div class="drive-scroll" id="fileScroll">
+          <div class="drive-items" id="rows"></div>
+          <div class="empty drive-empty" id="driveEmpty" hidden>
+            <svg class="empty-img" aria-hidden="true"><use href="#i-empty"></use></svg>
+            <p class="empty-main" id="emptyMain">这个目录还是空的</p>
+            <div class="empty-btn">
+              <button class="btn" type="button" id="btnEmptyUpload">上传文件</button>
+            </div>
+          </div>
+        </div>
+        <div class="drive-foot" id="listCount" hidden></div>
+      </div>
+      <input type="file" id="fileInput" multiple hidden>
+      <div class="drop-mask" id="dropMask" hidden><span>松开即可上传到当前目录</span></div>
+    </section>
+
+    <section class="view" id="view-trash" hidden>
+      <header class="view-header">
+        <div class="view-heading">
+          <h1>回收站</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn" type="button" id="btnTrashRefresh">
+            <svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg>刷新
+          </button>
+          <button class="btn danger" type="button" id="btnTrashClear">清空回收站</button>
+        </div>
+      </header>
+      <div class="table-shell">
+        <div class="table-head trash-head">
+          <span class="cell-name">文件名</span>
+          <span class="cell-size">大小</span>
+          <span class="cell-ops">操作</span>
+        </div>
+        <div class="file-scroll">
+          <div class="file-list" id="trashRows"></div>
+          <div class="empty" id="trashEmpty" hidden>
+            <svg class="empty-img" aria-hidden="true"><use href="#i-empty"></use></svg>
+            <p class="empty-main">回收站是空的</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-dav" hidden>
+      <header class="view-header">
+        <div class="view-heading">
+          <h1>挂载与接入</h1>
+        </div>
+      </header>
+      <div class="page">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">WebDAV 服务</h2>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">地址</span>
+            <div class="field-value">
+              <code id="davUrl">–</code>
+              <button class="btn sm ghost" type="button" id="btnCopyDavUrl" title="复制地址">
+                <svg class="ico" aria-hidden="true"><use href="#i-copy"></use></svg>复制
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">用户名</span>
+            <div class="field-value">
+              <code id="davUser">–</code>
+              <button class="btn sm ghost" type="button" id="btnCopyDavUser" title="复制用户名">
+                <svg class="ico" aria-hidden="true"><use href="#i-copy"></use></svg>复制
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">应用密码</span>
+            <div class="field-value">
+              <code id="davPass">••••••••</code>
+              <button class="btn sm" type="button" id="btnReveal">显示</button>
+              <button class="btn sm ghost" type="button" id="btnCopyDavPass" title="复制应用密码">
+                <svg class="ico" aria-hidden="true"><use href="#i-copy"></use></svg>复制
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">盘符挂载（WinFsp）</h2>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">当前盘符</span>
+            <div class="field-value"><code id="driveMount">未挂载</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">WinFsp</span>
+            <div class="field-value"><code id="davClient">–</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">操作</span>
+            <div class="field-value">
+              <button class="btn primary" type="button" id="btnMount">
+                <svg class="ico" aria-hidden="true"><use href="#i-plug"></use></svg>挂载到本机
+              </button>
+              <button class="btn" type="button" id="btnUnmount">断开挂载</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">自动挂载</span>
+            <div class="field-value">
+              <button class="switch" type="button" id="setAutoMount" role="switch" aria-checked="false" aria-label="自动挂载"><span></span></button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">首选盘符</span>
+            <div class="field-value">
+              <input id="setMountDrive" class="input-sm" type="text" maxlength="1" placeholder="自动" aria-label="首选盘符">
+              <button class="btn sm" type="button" id="btnSaveMount">保存</button>
+            </div>
+          </div>
+          <p class="hint" id="elevatedHint" hidden>当前以管理员身份运行：盘符映射属于登录会话，管理员会话挂出来的盘在资源管理器里看不到。程序会自动以当前用户身份重启；如果这条提示一直在，说明快捷方式或兼容性设置里勾了「以管理员身份运行」，取消它再双击 exe。</p>
+          <p class="hint error" id="mountError" hidden></p>
+          <p class="hint error" id="writeFailures" hidden></p>
+          <p class="hint error" id="trayHint" hidden></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">运行信息</h2>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">数据目录</span>
+            <div class="field-value"><code id="sysDataDir">–</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">日志文件</span>
+            <div class="field-value"><code id="sysLogFile">–</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">运行时长</span>
+            <div class="field-value"><code id="sysUptime">–</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">请求统计</span>
+            <div class="field-value"><code id="sysStats">–</code></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-clients" hidden>
+      <header class="view-header">
+        <div class="view-heading">
+          <h1>访问客户端</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn" type="button" id="btnRefreshClients">
+            <svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg>刷新
+          </button>
+          <button class="btn" type="button" id="btnClearClients">清空记录</button>
+        </div>
+      </header>
+      <div class="table-shell">
+        <div class="table-head client-head">
+          <span class="cell-name">客户端</span>
+          <span class="cell-ip">IP</span>
+          <span class="cell-time">最近活动</span>
+          <span class="cell-ops">请求 / 被拒</span>
+        </div>
+        <div class="file-scroll">
+          <div class="file-list" id="clientRows"></div>
+          <div class="empty" id="clientsEmpty" hidden>
+            <svg class="empty-img" aria-hidden="true"><use href="#i-empty"></use></svg>
+            <p class="empty-main">还没有客户端访问过</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-logs" hidden>
+      <header class="view-header">
+        <div class="view-heading">
+          <h1>运行日志</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn" type="button" id="btnLogRefresh">
+            <svg class="ico" aria-hidden="true"><use href="#i-refresh"></use></svg>刷新
+          </button>
+        </div>
+      </header>
+
+      <div class="logs-card">
+        <div class="logs-toolbar">
+          <div class="logs-file">
+            <select class="select" id="logFileSelect" aria-label="日志文件">
+              <option value="">最新日志（自动）</option>
+            </select>
+            <code class="log-path" id="logPath" title="">–</code>
+          </div>
+          <div class="logs-actions">
+            <label class="toggle-check" title="每 2 秒自动刷新日志">
+              <input type="checkbox" id="logLive" checked>
+              <span>自动刷新</span>
+            </label>
+            <select class="select" id="logLines" aria-label="读取行数">
+              <option value="200">200 行</option>
+              <option value="400" selected>400 行</option>
+              <option value="1000">1000 行</option>
+              <option value="2000">2000 行</option>
+              <option value="5000">5000 行</option>
+            </select>
+            <button class="btn sm" type="button" id="btnLogCopy" title="复制当前筛选结果">
+              <svg class="ico" aria-hidden="true"><use href="#i-copy"></use></svg>复制
+            </button>
+          </div>
+        </div>
+
+        <div class="logs-filters">
+          <div class="level-tabs" id="logLevels" role="tablist" aria-label="按级别筛选">
+            <button class="level-tab active" type="button" role="tab" aria-selected="true" data-level="ALL">全部 <span class="level-count" data-count="all">0</span></button>
+            <button class="level-tab" type="button" role="tab" aria-selected="false" data-level="ERROR">错误 <span class="level-count" data-count="error">0</span></button>
+            <button class="level-tab" type="button" role="tab" aria-selected="false" data-level="WARN">警告 <span class="level-count" data-count="warn">0</span></button>
+            <button class="level-tab" type="button" role="tab" aria-selected="false" data-level="INFO">信息 <span class="level-count" data-count="info">0</span></button>
+            <button class="level-tab" type="button" role="tab" aria-selected="false" data-level="DEBUG">调试 <span class="level-count" data-count="debug">0</span></button>
+          </div>
+          <label class="logs-search">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="logSearch" type="search" placeholder="按关键词筛选日志" autocomplete="off" spellcheck="false" aria-label="按关键词筛选日志">
+          </label>
+        </div>
+
+        <div class="logs-statusbar">
+          <span class="log-summary" id="logSummary">尚未加载</span>
+          <button class="btn sm" type="button" id="btnLogFollow" aria-pressed="true">跟随最新</button>
+        </div>
+
+        <div class="log-viewport" id="logViewport" tabindex="0" aria-label="日志内容">
+          <div class="log-list" id="logBody" role="log" aria-live="off"></div>
+          <div class="empty logs-empty" id="logEmpty" hidden>
+            <p class="empty-main" id="logEmptyMain">暂无日志</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <header class="view-header">
+        <div class="view-heading">
+          <h1>设置</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn primary" type="button" id="btnSaveSettings">保存设置</button>
+        </div>
+      </header>
+      <div class="page">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">网关认证</h2>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setUser">用户名</label>
+            <div class="field-value"><input id="setUser" type="text" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setPass">应用密码</label>
+            <div class="field-value"><input id="setPass" type="text" autocomplete="off" spellcheck="false"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">监听与并发</h2>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setBind">绑定地址</label>
+            <div class="field-value"><input id="setBind" type="text" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setPort">端口</label>
+            <div class="field-value"><input id="setPort" type="number" min="1" max="65535"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setUploadConcurrency">上传并发（1-512）</label>
+            <div class="field-value"><input id="setUploadConcurrency" type="number" min="1" max="512"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setDownloadConcurrency">下载并发（0-512，0=关闭预取）</label>
+            <div class="field-value"><input id="setDownloadConcurrency" type="number" min="0" max="512"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="view" id="view-about" hidden>
+      <header class="view-header">
+        <div class="view-heading">
+          <h1>关于</h1>
+        </div>
+      </header>
+      <div class="page">
+        <div class="card about-hero">
+          <div class="about-brand">
+            <svg class="about-logo" aria-hidden="true"><use href="#i-logo"></use></svg>
+            <div class="about-copy">
+              <h2 class="about-name">CMCD</h2>
+              <p class="about-desc">本机移动云盘代理与 WebDAV 网关。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="cardUpdate">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">版本与更新</h2>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">当前版本</span>
+            <div class="field-value"><code id="versionText">–</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">最新版本</span>
+            <div class="field-value"><code id="latestText">未检查</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">更新</span>
+            <div class="field-value">
+              <button class="btn sm" type="button" id="btnCheckUpdate">检查更新</button>
+              <button class="btn sm primary" type="button" id="btnApplyUpdate" hidden>下载并安装</button>
+              <a class="link-btn" id="updateNotes" href="#" target="_blank" rel="noreferrer" hidden>查看更新内容</a>
+            </div>
+          </div>
+          <p class="hint" id="updateHint" hidden></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">许可与组件</h2>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">许可证</span>
+            <div class="field-value"><code>GPL-3.0-only</code></div>
+          </div>
+          <div class="field">
+            <span class="field-label">第三方组件</span>
+            <div class="field-value"><code>WinFsp · 版权与许可声明见 NOTICE.txt</code></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-transfer" hidden>
+      <header class="view-header">
+        <div class="view-heading">
+          <h1>传输列表</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn" type="button" id="btnTransferUpload">
+            <svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg>上传文件
+          </button>
+          <button class="btn" type="button" id="btnTransferClear">清除已完成</button>
+        </div>
+      </header>
+      <div class="table-shell">
+        <div class="table-head transfer-head">
+          <span class="cell-name">文件名</span>
+          <span class="cell-size">大小</span>
+          <span class="cell-progress">进度</span>
+          <span class="cell-status">状态</span>
+          <span class="cell-ops">操作</span>
+        </div>
+        <div class="file-scroll">
+          <div class="file-list" id="transferRows"></div>
+          <div class="empty" id="transferEmpty" hidden>
+            <svg class="empty-img" aria-hidden="true"><use href="#i-empty"></use></svg>
+            <p class="empty-main">还没有传输任务</p>
+            <div class="empty-btn">
+              <button class="btn" type="button" id="btnTransferEmptyUpload">上传文件</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="transferInput" multiple hidden>
+    </section>
+  </main>
+</div>
+
+<div class="sel-bar" id="selBar" hidden>
+  <span class="sel-text">已选 <b id="selCount">0</b> 项</span>
+  <span class="sel-sep" aria-hidden="true"></span>
+  <button class="link-btn danger" type="button" id="btnBatchDelete">删除</button>
+  <button class="link-btn" type="button" id="btnClearSelection">取消选择</button>
+</div>
+
+<div class="modal-mask" id="login" hidden>
+  <div class="modal login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-head" id="loginTitle">扫码登录</div>
+    <div class="modal-body login-body">
+      <p class="modal-sub">用「中国移动云盘」App 扫描二维码，并在手机上确认。</p>
+      <div class="qr" id="qr" role="img" aria-label="登录二维码"></div>
+      <p class="login-status" id="loginStatus">正在生成二维码…</p>
+      <button class="btn" type="button" id="btnQrRefresh">刷新二维码</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="askMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+    <div class="modal-head" id="askTitle">提示</div>
+    <div class="modal-body">
+      <p class="modal-sub" id="askText"></p>
+      <input id="askInput" class="modal-input" type="text" autocomplete="off" spellcheck="false" hidden>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" id="askCancel">取消</button>
+      <button class="btn primary" type="button" id="askOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

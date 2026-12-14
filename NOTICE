@@ -1,0 +1,23 @@
+cmcd-extension · 许可与第三方组件声明
+
+本项目以 GNU General Public License version 3（GPL-3.0-only）发布，许可证全文见仓库根目录
+LICENSE。本程序不提供任何担保，不包含任何专有组件。
+
+一、WinFsp（Windows File System Proxy）
+  Copyright (C) Bill Zissimopoulos
+  项目主页：https://github.com/winfsp/winfsp
+  许可证：GPLv3，附 FLOSS 例外条款
+  许可全文：https://github.com/winfsp/winfsp/blob/master/License.txt
+
+  本程序通过 WinFsp 提供 Windows 盘符挂载，不随包分发 WinFsp。未安装时程序会提示；用户同意后
+  从官方发布页下载安装包并校验 SHA-256 后安装，也可将 winfsp-*.msi 放到程序目录离线安装：
+  https://github.com/winfsp/winfsp/releases
+
+二、winfsp-rs（Rust 绑定：winfsp、winfsp-sys）
+  项目主页：https://github.com/SnowflakePowered/winfsp-rs
+  许可证：GPL-3.0
+
+  本程序链接上述 GPLv3 组件，因此整体按 GPL-3.0-only 分发。
+
+三、其他 Rust 依赖
+  均为宽松许可证（MIT / Apache-2.0 等），完整清单与版本见仓库 Cargo.lock。
